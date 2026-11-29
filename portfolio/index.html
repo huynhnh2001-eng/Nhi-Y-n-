@@ -903,7 +903,7 @@ P.home=()=>{
     <div class="wrap hero-copy">
       <span class="eyebrow">${tx('Nhà thiết kế · Nghiên cứu · Giảng dạy mỹ thuật','Designer · Researcher · Art Educator')}</span>
       <p class="sub">${tx('Kết nối tư duy thiết kế, nghiên cứu học thuật và công nghệ để kiến tạo những trải nghiệm có ý nghĩa cho con người.','Connecting design thinking, academic research and technology to create meaningful experiences for people.')}</p>
-      <div class="btns"><a class="btn lime" href="#contact" data-nav>Academic CV ↗</a><a class="btn ghost" href="#about" data-nav>${tx('Về tôi','About me')}</a></div>
+      <div class="btns"><a class="btn lime" href="Huynh-Pham-Yen-Nhi-CV-VI.pdf" target="_blank" rel="noopener">Academic CV ↗</a><a class="btn ghost" href="#about" data-nav>${tx('Về tôi','About me')}</a></div>
     </div>
   </section>
   <div class="curve" id="heroCurve" aria-hidden="true" data-tone="dark"></div>
@@ -1107,9 +1107,15 @@ P.certifications=()=>{
   <section class="wrap" style="padding-bottom:clamp(60px,8vw,110px)"><div class="cards c2">${ids.map(i=>{const it=D.certifications[i];return `<a class="card rise-s" href="${href('certifications',i)}" style="${thm(it.theme)}"><div style="display:flex;justify-content:space-between;align-items:start;gap:10px"><span class="icon">${G.award}</span>${it.img?note({vi:'Có bản chứng nhận',en:'Certificate on file'},'ok'):note({vi:'Chưa có bản gốc',en:'Original pending'})}</div><div class="meta">${it.issuer||tx('Đơn vị cấp: cần kiểm tra','Issuer: to verify')} · ${it.year}</div><h3>${L(it.title)}</h3><span class="go">${tx('Xem chứng chỉ','View certificate')}</span></a>`;}).join('')}</div></section>${closing()}`;
 };
 P.contact=()=>{
-  const docs=[[{vi:'Academic CV · Tiếng Việt',en:'Academic Curriculum Vitae – VI'},'PDF'],[{vi:'Academic CV · Tiếng Anh',en:'Academic Curriculum Vitae – EN'},'PDF'],[{vi:'Portfolio PDF chọn lọc',en:'Selected Portfolio PDF'},'PDF · 15–20 pages']];
+
   return `<div class="dark-page" data-tone="dark" style="min-height:70vh">${phead(8,'Contact & Application','Liên hệ & hồ sơ',[tx('Kết nối','Let\'s'),tx('cùng tôi','Connect')],tx('Hợp tác học thuật, nghiên cứu và cơ hội giảng dạy.','Academic collaboration, research and teaching opportunities.'))}
   <section class="wrap" style="padding-bottom:clamp(60px,8vw,110px);display:grid;gap:12px">
+    <div class="card" style="background:var(--forest);color:var(--lime);border-color:rgba(204,248,142,.3)">
+      <div class="meta">PDF · ${tx('Tiếng Việt','Vietnamese')}</div>
+      <h3>Academic CV · Huỳnh Phạm Yến Nhi</h3>
+      <p>${tx('Hồ sơ ứng tuyển vị trí Trợ giảng / Giảng viên.','Curriculum vitae for Teaching Assistant / Lecturer positions.')}</p>
+      <div class="btns"><a class="btn lime" href="Huynh-Pham-Yen-Nhi-CV-VI.pdf" download="Huynh-Pham-Yen-Nhi-CV-VI.pdf">${tx('Tải CV xuống','Download CV')} ↓</a><a class="btn ghost" href="Huynh-Pham-Yen-Nhi-CV-VI.pdf" target="_blank" rel="noopener">${tx('Xem CV','View CV')} ↗</a></div>
+    </div>
     <dl class="cinfo">
       <div><dt>Email</dt><dd class="copyrow"><span id="cEmail" style="user-select:all">huynhnh2001@gmail.com</span><button class="round" style="width:34px;height:34px;border-color:rgba(204,248,142,.5);color:var(--lime)" data-copy="huynhnh2001@gmail.com" aria-label="Copy email">⧉</button></dd></div><div><dt>${tx('Điện thoại','Phone')}</dt><dd class="copyrow"><span style="user-select:all">0914 956 533</span><button class="round" style="width:34px;height:34px;border-color:rgba(204,248,142,.5);color:var(--lime)" data-copy="0914956533" aria-label="Copy phone">⧉</button></dd></div><div><dt>${tx('Vị trí ứng tuyển','Applying for')}</dt><dd>${tx('Trợ giảng / Giảng viên','Teaching Assistant / Lecturer')}</dd></div>
     </dl>
@@ -1200,7 +1206,7 @@ function renderChrome(){
   const r=current.page==='academic-activities'?'research':current.page;
   $('#menu').innerHTML=NAV.map(([k,l])=>`<a href="#${k}" data-nav ${k===r?'aria-current="page"':''}>${L(l)}</a>`).join('');
   $('#ovList').innerHTML=NAV.map(([k,l],i)=>`<li><a href="#${k}" data-nav style="--i:${i}" ${k===r?'aria-current="page"':''}><small>${String(i+1).padStart(2,'0')}</small>${L(l)}</a></li>`).join('');
-  $('#footer').innerHTML=`<div class="wrap"><span class="lockup"><span class="logo sm" role="img" aria-label="Nhi Yến"></span>nhi.design · © 2026</span><p>${tx('Prototype điều hướng để duyệt UX/UI. Ô màu là chỗ dành cho ảnh thật, không dùng ảnh stock làm minh chứng. Không có tải file, backend hay triển khai.','Navigation prototype for UX/UI review. Colour blocks reserve space for real images; no stock imagery as evidence. No downloads, backend or deployment.')}</p><a class="btn ghost" href="#home" data-nav style="padding:11px 16px">${tx('Về trang chủ','Back to Home')} ↑</a></div>`;
+  $('#footer').innerHTML=`<div class="wrap"><span class="lockup"><span class="logo sm" role="img" aria-label="Nhi Yến"></span>nhi.design · © 2026</span><p>${tx('Hồ sơ học thuật, nghiên cứu, thiết kế và giảng dạy. Tải CV tại trang Liên hệ.','Academic, research, design and teaching portfolio. Download the CV on the Contact page.')}</p><a class="btn ghost" href="#home" data-nav style="padding:11px 16px">${tx('Về trang chủ','Back to Home')} ↑</a></div>`;
   $('#lang-vi').setAttribute('aria-pressed',lang==='vi'); $('#lang-en').setAttribute('aria-pressed',lang==='en');
   $('#closeBtn').textContent=tx('Đóng','Close'); $('#notesLbl').textContent=tx('Ghi chú minh chứng','Evidence notes');
   document.documentElement.lang=lang;
