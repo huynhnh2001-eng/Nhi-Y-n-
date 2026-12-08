@@ -1,0 +1,57 @@
+:root {
+  --bg: #0F1424;
+  --panel: #171E33;
+  --panel2: #131A2E;
+  --line: #2B3452;
+  --line2: #3A4466;
+  --text: #EEF1F7;
+  --muted: #A9B2C8;
+  --dim: #8C95AD;
+  --gold: #E8B54A;
+  --green: #3DDC84;
+  --red: #F0606F;
+}
+
+* { box-sizing: border-box; }
+html, body, #root { margin: 0; height: 100%; background: #070A14; }
+body {
+  font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+  color: var(--text);
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+button { font-family: inherit; cursor: pointer; color: inherit; }
+button:disabled { cursor: default; }
+button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+.viewport { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.stage {
+  width: 390px; height: 844px; flex: none; position: relative; overflow: hidden;
+  background: var(--bg); transform-origin: center center;
+}
+.screen { position: absolute; inset: 0; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+
+.serif { font-family: 'Playfair Display', Georgia, serif; }
+.icon-btn {
+  width: 44px; height: 44px; border-radius: 12px; background: var(--panel); border: 0.5px solid var(--line);
+  display: flex; align-items: center; justify-content: center; flex: none;
+}
+.btn { height: 52px; border-radius: 14px; font-size: 15px; font-weight: 700; border: 0; }
+.btn-primary { background: var(--gold); color: #1A1406; }
+.btn-ghost { background: var(--bg); color: var(--text); border: 0.5px solid var(--line); font-weight: 600; }
+.btn-danger { background: #E0475B; color: #fff; }
+.btn-off { background: var(--line); color: var(--dim); }
+
+.card-btn { transition: transform 0.12s ease; }
+.card-btn:active { transform: scale(0.97); }
+
+@keyframes resPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.25); } }
+.res-ready { animation: resPulse 1.2s ease-in-out infinite; box-shadow: 0 0 0 1.5px var(--green), 0 0 8px rgba(61, 220, 132, 0.6); }
+@keyframes toastIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+.toast { animation: toastIn 0.2s ease-out; }
+@keyframes sheetUp { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+.sheet { animation: sheetUp 0.2s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .res-ready, .toast, .sheet { animation: none; }
+}
