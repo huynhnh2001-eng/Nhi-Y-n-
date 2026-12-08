@@ -6,11 +6,13 @@ import {
 import { botAction } from '../game/bot.js';
 import { Gem, NobleFace, CardArt, BotIcon, DiamondOutline } from './Art.jsx';
 
-const ME = 0;
 const BOT_DELAY = 950;
+const GRACE = 5; // giây chờ thêm trước khi tự đi thay người chơi online mất kết nối
 
-export default function Game({ initial, turnTime, onExit, onFinish }) {
-  const [s, setS] = useState(initial);
+// online: null khi chơi với máy; khi chơi online gồm { code, meIdx, isController, chat, myId, send, sendChat }
+export default function Game({ initial, remote, online, turnTime, onExit, onFinish }) {
+  const ME = online ? online.meIdx : 0;
+  const [s, setS] = useState(() => ({ seq: 0, ...initial }));
   const [sel, setSel] = useState([]); // ngọc đang chọn
   const [pick, setPick] = useState(null); // thẻ đang chọn: {from, tier, idx}
   const [sheet, setSheet] = useState(null); // 'exit' | 'reserved' | 'log' | 'return'
@@ -18,8 +20,10 @@ export default function Game({ initial, turnTime, onExit, onFinish }) {
   const [toast, setToast] = useState(null);
   const [log, setLog] = useState([]);
   const [sec, setSec] = useState(turnTime);
+  const [chatText, setChatText] = useState('');
   const toastTimer = useRef(null);
   const finished = useRef(false);
+  const seen = useRef({ seq: s.seq, round: s.round, chat: online ? online.chat.length : 0 });
 
   const me = s.players[ME];
   const myTurn = s.turn === ME && !s.over;
@@ -32,30 +36,60 @@ export default function Game({ initial, turnTime, onExit, onFinish }) {
   };
 
   const commit = (action) => {
+    let next;
     try {
-      const next = apply(s, action);
-      setS(next);
-      setSel([]);
-      setPick(null);
-      if (next.lastAction && next.lastAction !== s.lastAction) {
-        const parts = [next.lastAction.text, next.lastAction.noble].filter(Boolean);
-        setLog((l) => [...parts.map((t) => `V${s.round} · ${t}`), ...l].slice(0, 40));
-        if (next.lastAction.noble) say(next.lastAction.noble);
-        else if (next.lastAction.who !== ME) say(next.lastAction.text);
-      }
-      return next;
+      next = { ...apply(s, action), seq: s.seq + 1 };
     } catch (e) {
       say(e.message);
       return null;
     }
+    const before = s;
+    setS(next);
+    setSel([]);
+    setPick(null);
+    if (online) {
+      online.send(action, before.seq)
+        .then((g) => setS((cur) => (g && g.seq >= cur.seq ? g : cur)))
+        .catch((e) => { setS((cur) => (cur === next ? before : cur)); say(e.message); });
+    }
+    return next;
   };
 
-  // Lượt của máy
+  // Trạng thái mới từ máy chủ
   useEffect(() => {
-    if (s.over || s.turn === ME) return undefined;
+    if (remote) setS((cur) => (remote.seq >= cur.seq ? remote : cur));
+  }, [remote]);
+
+  // Nhật ký + thông báo khi có nước đi mới (của mình, của máy hay của người khác)
+  useEffect(() => {
+    if (s.seq <= seen.current.seq) return;
+    const round = seen.current.round;
+    seen.current = { ...seen.current, seq: s.seq, round: s.round };
+    const a = s.lastAction;
+    if (!a) return;
+    const parts = [a.text, a.noble].filter(Boolean);
+    setLog((l) => [...parts.map((t) => `V${round} · ${t}`), ...l].slice(0, 40));
+    if (a.noble) say(a.noble);
+    else if (a.who !== ME) say(a.text);
+  }, [s]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Tin nhắn mới
+  useEffect(() => {
+    if (!online) return;
+    const fresh = online.chat.slice(seen.current.chat);
+    seen.current.chat = online.chat.length;
+    const other = fresh.filter((m) => m.id !== online.myId).pop();
+    if (other && sheet !== 'chat') say(`${other.name}: ${other.text}`);
+  }, [online?.chat.length]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Lượt của máy (khi online, chỉ một người trong bàn chạy máy)
+  const botTurn = !s.over && s.players[s.turn].isBot;
+  const runsBots = !online || online.isController;
+  useEffect(() => {
+    if (!botTurn || !runsBots) return undefined;
     const t = setTimeout(() => commit(botAction(s)), s.phase === 'return' ? 300 : BOT_DELAY);
     return () => clearTimeout(t);
-  }, [s]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [s, botTurn, runsBots]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Bắt buộc trả ngọc khi quá 10 viên
   useEffect(() => {
@@ -65,15 +99,19 @@ export default function Game({ initial, turnTime, onExit, onFinish }) {
   // Đồng hồ lượt của bạn
   useEffect(() => { setSec(turnTime); }, [turnKey, turnTime]);
   useEffect(() => {
-    if (!myTurn) return undefined;
+    if (s.over || botTurn) return undefined;
     const t = setInterval(() => setSec((x) => x - 1), 1000);
     return () => clearInterval(t);
-  }, [myTurn, turnKey]);
+  }, [turnKey, s.over, botTurn]);
   useEffect(() => {
-    if (!myTurn || sec > 0) return;
-    setSheet(null);
-    const next = commit(timeoutAction(s));
-    if (next) say('Hết giờ · hệ thống tự đi thay bạn');
+    if (s.over || botTurn) return;
+    if (myTurn && sec <= 0) {
+      setSheet(null);
+      const next = commit(timeoutAction(s));
+      if (next) say('Hết giờ · hệ thống tự đi thay bạn');
+    } else if (!myTurn && online?.isController && sec <= -GRACE) {
+      commit(timeoutAction(s));
+    }
   }, [sec]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Hết ván
@@ -135,12 +173,12 @@ export default function Game({ initial, turnTime, onExit, onFinish }) {
           <span style={{ fontSize: 14, fontWeight: 700, color: myTurn ? 'var(--green)' : '#C9D0E0', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
             {s.finalRound ? 'Vòng cuối' : `Vòng ${s.round}`} · Lượt của {turnName}
           </span>
-          <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--dim)' }}>Chơi với máy · {s.players.length} người</span>
+          <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--dim)' }}>{online ? `Online · NGQ-${online.code}` : 'Chơi với máy'} · {s.players.length} người</span>
         </div>
         <button className="icon-btn" aria-label="Nhật ký ván" onClick={() => setSheet('log')}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6" /><line x1="8" y1="12" x2="20" y2="12" /><line x1="8" y1="18" x2="20" y2="18" /><circle cx="4" cy="6" r="1" /><circle cx="4" cy="12" r="1" /><circle cx="4" cy="18" r="1" /></svg>
         </button>
-        <button className="icon-btn" aria-label="Chat trong bàn" onClick={() => say('Chat có trong chế độ chơi online')}>
+        <button className="icon-btn" aria-label="Chat trong bàn" onClick={() => (online ? setSheet('chat') : say('Chat có trong chế độ chơi online'))}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" /><line x1="9" y1="12" x2="9.01" y2="12" /><line x1="12.5" y1="12" x2="12.51" y2="12" /><line x1="16" y1="12" x2="16.01" y2="12" /></svg>
         </button>
       </div>
@@ -192,7 +230,7 @@ export default function Game({ initial, turnTime, onExit, onFinish }) {
 
       {/* Kho ngọc + đồng hồ */}
       <div style={{ position: 'relative', zIndex: 6, height: 56, borderRadius: 14, background: 'var(--panel2)', border: `0.5px solid ${sel.length ? 'var(--gold)' : 'var(--line)'}`, padding: '0 6px', display: 'flex', alignItems: 'center', gap: 2 }}>
-        <TimerRing sec={myTurn ? sec : turnTime} max={turnTime} label={myTurn ? 'Lượt bạn' : s.players[s.turn].short} active={myTurn} />
+        <TimerRing sec={botTurn ? turnTime : Math.max(0, sec)} max={turnTime} label={myTurn ? 'Lượt bạn' : s.players[s.turn].short} active={myTurn} waiting={botTurn} />
         <div style={{ flex: 1, display: 'grid', gridTemplateColumns: 'repeat(6, minmax(0, 1fr))', gap: 2 }}>
           {ALL.map((c) => {
             const picked = sel.filter((x) => x === c).length;
@@ -235,7 +273,7 @@ export default function Game({ initial, turnTime, onExit, onFinish }) {
           <span style={{ textAlign: 'center', fontSize: 13, lineHeight: 1.5, color: 'var(--muted)' }}>
             <b style={{ color: myTurn ? 'var(--green)' : '#C9D0E0' }}>{s.over ? 'Ván đã kết thúc' : myTurn ? 'Lượt của bạn' : `Đang chờ ${s.players[s.turn].short}`}</b>
             {' · '}
-            {myTurn ? 'chạm ngọc để lấy, chạm thẻ để mua hoặc giữ chỗ' : s.lastAction ? s.lastAction.text : 'máy đang suy nghĩ'}
+            {myTurn ? 'chạm ngọc để lấy, chạm thẻ để mua hoặc giữ chỗ' : s.lastAction ? s.lastAction.text : 'đang suy nghĩ'}
           </span>
         )}
       </div>
@@ -249,7 +287,7 @@ export default function Game({ initial, turnTime, onExit, onFinish }) {
       {sheet === 'exit' && (
         <Modal onClose={() => setSheet(null)} center>
           <h2 style={{ margin: 0, fontSize: 20 }}>Rời ván đang chơi?</h2>
-          <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5, color: '#C9D0E0' }}>Ván với máy sẽ dừng lại và tính bạn về cuối bảng, Elo bị trừ như thua.</p>
+          <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5, color: '#C9D0E0' }}>{online ? 'Máy sẽ chơi thay bạn tới hết ván. Bạn bị tính về cuối bảng, Elo bị trừ như thua.' : 'Ván với máy sẽ dừng lại và tính bạn về cuối bảng, Elo bị trừ như thua.'}</p>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
             <button className="btn btn-ghost" onClick={() => setSheet(null)}>Ở lại</button>
             <button className="btn btn-danger" onClick={() => onExit(s)}>Rời ván</button>
@@ -264,6 +302,29 @@ export default function Game({ initial, turnTime, onExit, onFinish }) {
             {log.length ? log.map((l, k) => <span key={k}>{l}</span>) : <span>Chưa có nước đi nào.</span>}
           </div>
           <button className="btn btn-ghost" onClick={() => setSheet(null)}>Đóng</button>
+        </Modal>
+      )}
+
+      {sheet === 'chat' && online && (
+        <Modal onClose={() => setSheet(null)}>
+          <h2 style={{ margin: 0, fontSize: 18 }}>Trò chuyện</h2>
+          <div style={{ maxHeight: 280, minHeight: 80, overflow: 'auto', display: 'flex', flexDirection: 'column-reverse', gap: 6, fontSize: 14 }}>
+            {online.chat.length ? [...online.chat].reverse().map((m, k) => (
+              <span key={k} style={{ alignSelf: m.id === online.myId ? 'flex-end' : 'flex-start', maxWidth: '85%', borderRadius: 12, padding: '6px 10px', background: m.id === online.myId ? '#2A2615' : 'var(--bg)', border: '0.5px solid var(--line)', userSelect: 'text' }}>
+                {m.id !== online.myId && <b style={{ color: 'var(--gold)' }}>{m.name}: </b>}{m.text}
+              </span>
+            )) : <span style={{ color: 'var(--muted)', fontSize: 13 }}>Chưa có tin nhắn. Chào cả bàn một câu nhé.</span>}
+          </div>
+          <form style={{ display: 'flex', gap: 8 }} onSubmit={(e) => { e.preventDefault(); if (chatText.trim()) { online.sendChat(chatText); setChatText(''); } }}>
+            <input value={chatText} onChange={(e) => setChatText(e.target.value)} maxLength={140} placeholder="Nhắn cho cả bàn" aria-label="Tin nhắn"
+              style={{ flex: 1, minWidth: 0, height: 48, borderRadius: 12, border: '0.5px solid var(--line)', background: 'var(--bg)', color: 'var(--text)', padding: '0 12px', fontSize: 15, fontFamily: 'inherit', userSelect: 'text' }} />
+            <button type="submit" className="btn btn-primary" style={{ height: 48, padding: '0 16px' }}>Gửi</button>
+          </form>
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+            {['Chào cả bàn 👋', 'Nhanh lên nào ⏳', 'Nước hay!', 'GG'].map((q) => (
+              <button key={q} className="btn btn-ghost" style={{ height: 34, padding: '0 10px', fontSize: 13 }} onClick={() => online.sendChat(q)}>{q}</button>
+            ))}
+          </div>
         </Modal>
       )}
 
@@ -330,7 +391,7 @@ function Seat({ p, isMe, active, span, reservedReady, onReserved }) {
       style={{ gridColumn: span ? 'span 2' : 'auto', height: 76, borderRadius: 14, background: 'var(--panel)', border: `${active ? 1.5 : 0.5}px solid ${ring}`, padding: '6px 8px', display: 'flex', flexDirection: 'column', gap: 5 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 5, height: 22 }}>
         <div style={{ width: 20, height: 20, flex: 'none', borderRadius: '50%', background: isMe ? 'var(--gold)' : p.color, color: '#0F1424', fontSize: 9, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          {p.isBot ? <BotIcon size={12} /> : (isMe ? 'B' : p.short[0])}
+          {p.isBot ? <BotIcon size={12} /> : p.short[0]?.toUpperCase()}
         </div>
         <span style={{ minWidth: 0, flex: isMe ? 'none' : '0 1 auto', fontSize: 13, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{isMe ? 'Bạn' : p.short}</span>
         {isMe && <span style={{ flex: 'none', fontSize: 10, color: tokenCount(p) >= MAX_TOKENS ? 'var(--gold)' : 'var(--muted)', display: 'flex', alignItems: 'center', gap: 2 }}>{tokenCount(p)}/10<DiamondOutline /></span>}
@@ -369,7 +430,7 @@ function Seat({ p, isMe, active, span, reservedReady, onReserved }) {
   );
 }
 
-function TimerRing({ sec, max, label, active }) {
+function TimerRing({ sec, max, label, active, waiting }) {
   const color = active && sec <= 10 ? 'var(--red)' : 'var(--green)';
   const dash = ((Math.max(0, sec) / max) * 87.96).toFixed(1);
   return (
@@ -379,7 +440,7 @@ function TimerRing({ sec, max, label, active }) {
           <circle cx="17" cy="17" r="14" fill="#0F1424" stroke="#2B3452" strokeWidth="3" />
           <circle cx="17" cy="17" r="14" fill="none" stroke={color} strokeWidth="3" strokeLinecap="round" strokeDasharray={`${dash} 100`} />
         </svg>
-        <span style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 800, color: active ? color : 'var(--dim)' }}>{active ? sec : '…'}</span>
+        <span style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 800, color: active ? color : 'var(--dim)' }}>{waiting ? '…' : sec}</span>
       </div>
       <span style={{ fontSize: 9, fontWeight: 700, color: active ? 'var(--green)' : '#C9D0E0', whiteSpace: 'nowrap', maxWidth: 48, overflow: 'hidden', textOverflow: 'ellipsis' }}>{label}</span>
     </div>
