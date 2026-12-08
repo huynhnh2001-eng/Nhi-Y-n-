@@ -13,7 +13,7 @@
 }
 
 * { box-sizing: border-box; }
-html, body, #root { margin: 0; height: 100%; background: #070A14; }
+html, body, #root { margin: 0; height: 100%; background: #0F1424; }
 body {
   font-family: 'Be Vietnam Pro', system-ui, sans-serif;
   color: var(--text);
