@@ -13,8 +13,17 @@ const GEM_SHAPES = {
   k: { base: '#4A4A58', dark: '#1E1E26', light: '#9A9AB0', path: 'M20 3 L35 11.5 V28.5 L20 37 L5 28.5 V11.5 Z', facets: ['M20 11 L28 15.5 V24.5 L20 29 L12 24.5 V15.5 Z', 'M20 3 L20 11 M35 11.5 L28 15.5 M35 28.5 L28 24.5 M20 37 L20 29 M5 28.5 L12 24.5 M5 11.5 L12 15.5'] },
 };
 
+// Ảnh do người dùng cung cấp (tạo bằng AI), nằm trong public/art.
+export const gemSrc = (c) => `/art/gem-${c}.png`;
+export const cardSrc = (tier, c) => `/art/card-${tier}-${c}.jpg`;
+export const nobleSrc = (look) => `/art/noble-${look % 10}.jpg`;
+
 export function Gem({ c, size = 24, style }) {
   if (c === 'o') return <Gold size={size} style={style} />;
+  return <img src={gemSrc(c)} alt="" width={size} height={size} draggable={false} style={{ display: 'block', ...style }} />;
+}
+
+export function GemSvg({ c, size = 24, style }) {
   const g = GEM_SHAPES[c];
   const id = `gg-${c}`;
   return (
@@ -55,6 +64,10 @@ const NOBLE_LOOKS = [
 
 // Chân dung quý tộc vẽ phẳng: đầu, tóc, vương miện, áo choàng.
 export function NobleFace({ look = 0, size = 44 }) {
+  return <img src={nobleSrc(look)} alt="" width={size} height={size} draggable={false} style={{ display: 'block', objectFit: 'cover' }} />;
+}
+
+export function NobleFaceSvg({ look = 0, size = 44 }) {
   const l = NOBLE_LOOKS[look % NOBLE_LOOKS.length];
   const crownTall = look % 2 === 0;
   return (
@@ -71,7 +84,10 @@ export function NobleFace({ look = 0, size = 44 }) {
 }
 
 // Hoạ tiết nền thẻ: một viên ngọc lớn mờ và vài viên nhỏ, theo màu thẻ.
-export function CardArt({ c }) {
+export function CardArt({ c, tier }) {
+  if (tier) {
+    return <img src={cardSrc(tier, c)} alt="" draggable={false} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: 0.45 }} />;
+  }
   return (
     <svg viewBox="0 0 80 110" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: 0.38 }}>
       <g transform="translate(22 34) scale(1.5)"><Facets c={c} /></g>

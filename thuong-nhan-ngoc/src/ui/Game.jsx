@@ -305,7 +305,7 @@ function Card({ card, player, picked, onTap }) {
   return (
     <button className="card-btn" onClick={onTap} aria-label={`Thẻ ${info.name}, ${card.pts} điểm, giá ${costs.map((c) => `${card.cost[c]} ${GEM_INFO[c].name}`).join(', ')}${ok ? ', đủ ngọc' : ''}`}
       style={{ flex: 1, minWidth: 0, height: '100%', minHeight: 96, borderRadius: 10, background: info.card, border: 0, padding: 0, position: 'relative', overflow: 'hidden', textAlign: 'left', color: info.cardInk }}>
-      <CardArt c={card.color} />
+      <CardArt c={card.color} tier={card.tier} />
       <div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 26, background: 'rgba(255,255,255,0.6)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0 6px' }}>
         <span className="serif" style={{ fontSize: 22, fontWeight: 800, lineHeight: 1, color: '#fff', WebkitTextStroke: '1px #1B1F2B', textShadow: '0 1px 3px rgba(0,0,0,0.6)' }}>{card.pts || ''}</span>
         <Gem c={card.color} size={20} />
