@@ -164,7 +164,7 @@ export default function Game({ initial, turnTime, onExit, onFinish }) {
       {/* Thẻ */}
       <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
         {[3, 2, 1].map((tier) => (
-          <div key={tier} style={{ flex: 1, minHeight: 112, maxHeight: 150, display: 'flex', gap: 5 }}>
+          <div key={tier} style={{ flex: 1, minHeight: 96, maxHeight: 150, display: 'flex', gap: 5 }}>
             <button className="card-btn" aria-label={`Chồng bài cấp ${tier}, còn ${s.decks[tier - 1].length} thẻ, chạm để giữ thẻ úp`}
               onClick={() => s.decks[tier - 1].length && tapCard({ from: 'deck', tier, idx: -1 })}
               style={{ width: 19, height: '100%', padding: 0, borderRadius: 10, background: '#221B3D', border: pick?.from === 'deck' && pick.tier === tier ? '2px solid #fff' : '0.5px dashed #5B4A92', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
@@ -209,7 +209,7 @@ export default function Game({ initial, turnTime, onExit, onFinish }) {
       </div>
 
       {/* Thanh hành động */}
-      <div style={{ position: 'relative', zIndex: 6, height: 96, borderRadius: 14, background: 'var(--panel2)', border: '0.5px solid var(--line)', padding: 10, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 10 }}>
+      <div style={{ position: 'relative', zIndex: 6, height: 84, borderRadius: 14, background: 'var(--panel2)', border: '0.5px solid var(--line)', padding: 10, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 10 }}>
         {sel.length > 0 && (
           <>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, height: 24, fontSize: 13, color: '#C9D0E0' }}>
@@ -304,7 +304,7 @@ function Card({ card, player, picked, onTap }) {
   const costs = COLORS.filter((c) => card.cost[c] > 0);
   return (
     <button className="card-btn" onClick={onTap} aria-label={`Thẻ ${info.name}, ${card.pts} điểm, giá ${costs.map((c) => `${card.cost[c]} ${GEM_INFO[c].name}`).join(', ')}${ok ? ', đủ ngọc' : ''}`}
-      style={{ flex: 1, minWidth: 0, height: '100%', minHeight: 112, borderRadius: 10, background: info.card, border: 0, padding: 0, position: 'relative', overflow: 'hidden', textAlign: 'left', color: info.cardInk }}>
+      style={{ flex: 1, minWidth: 0, height: '100%', minHeight: 96, borderRadius: 10, background: info.card, border: 0, padding: 0, position: 'relative', overflow: 'hidden', textAlign: 'left', color: info.cardInk }}>
       <CardArt c={card.color} />
       <div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 26, background: 'rgba(255,255,255,0.6)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0 6px' }}>
         <span className="serif" style={{ fontSize: 22, fontWeight: 800, lineHeight: 1, color: '#fff', WebkitTextStroke: '1px #1B1F2B', textShadow: '0 1px 3px rgba(0,0,0,0.6)' }}>{card.pts || ''}</span>

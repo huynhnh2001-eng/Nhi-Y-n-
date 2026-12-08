@@ -11,26 +11,42 @@ const BOTS = [
   { name: 'Máy Tím', color: '#B48CF0' },
 ];
 
-// Khung 390×844 luôn vừa màn hình, không cuộn.
-function useScale() {
-  const calc = () => Math.min(window.innerWidth / 390, window.innerHeight / 844);
-  const [scale, setScale] = useState(calc);
+// Khung rộng 390 đơn vị, phóng theo bề ngang điện thoại để lấp đầy màn hình.
+// Chiều cao lấy theo màn hình thật; màn thấp hơn mức tối thiểu thì thu nhỏ theo chiều cao.
+// Bàn 3–4 người cần 2 hàng ô người chơi nên cần cao hơn.
+const MAX_H = 1000;
+function useScale(MIN_H) {
+  const calc = () => {
+    const vw = Math.min(window.innerWidth, 520);
+    const vh = window.innerHeight;
+    let scale = vw / 390;
+    let h = vh / scale;
+    if (h < MIN_H) { scale = vh / MIN_H; h = MIN_H; }
+    return { scale, h: Math.min(h, MAX_H) };
+  };
+  const [box, setBox] = useState(calc);
   useEffect(() => {
-    const on = () => setScale(calc());
+    const on = () => setBox(calc());
     window.addEventListener('resize', on);
-    return () => window.removeEventListener('resize', on);
-  }, []);
-  return scale;
+    window.visualViewport?.addEventListener('resize', on);
+    return () => {
+      window.removeEventListener('resize', on);
+      window.visualViewport?.removeEventListener('resize', on);
+    };
+  }, [MIN_H]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setBox(calc()); }, [MIN_H]); // eslint-disable-line react-hooks/exhaustive-deps
+  return box;
 }
 
 export default function App() {
-  const scale = useScale();
   const [screen, setScreen] = useState('main');
   const [profile, setProfile] = useState(loadProfile);
   const [setup, setSetup] = useState(null);
   const [game, setGame] = useState(null);
   const [result, setResult] = useState(null);
   const [gameId, setGameId] = useState(0);
+  const minH = screen === 'game' && setup && setup.players > 2 ? 800 : 700;
+  const { scale, h } = useScale(minH);
 
   const start = (cfg) => {
     const lv = BOT_LEVELS[cfg.level];
@@ -62,7 +78,7 @@ export default function App() {
 
   return (
     <div className="viewport">
-      <main className="stage" style={{ transform: `scale(${scale})` }}>
+      <main className="stage" style={{ height: h, transform: `scale(${scale})` }}>
         {screen === 'main' && <MainScreen profile={profile} onBot={() => setScreen('setup')} onOnline={() => setScreen('online')} />}
         {screen === 'setup' && <BotSetup onBack={() => setScreen('main')} onStart={start} />}
         {screen === 'online' && <OnlineScreen onBack={() => setScreen('main')} />}
