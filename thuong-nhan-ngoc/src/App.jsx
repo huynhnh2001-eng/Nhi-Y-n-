@@ -11,30 +11,27 @@ const BOTS = [
   { name: 'Máy Tím', color: '#B48CF0' },
 ];
 
-// Khung rộng 390 đơn vị, phóng theo bề ngang điện thoại để lấp đầy màn hình.
-// Chiều cao lấy theo màn hình thật; màn thấp hơn mức tối thiểu thì thu nhỏ theo chiều cao.
-// Bàn 3–4 người cần 2 hàng ô người chơi nên cần cao hơn.
-const MAX_H = 1000;
-function useScale(MIN_H) {
+// Giao diện chạy theo bề ngang thật của màn hình (tối đa 480px), lề hai bên 16px.
+// Chỉ khi màn hình thấp hơn mức bàn chơi cần thì mới thu nhỏ cả khung, vẫn giữ kín bề ngang.
+const MAX_W = 480;
+function useViewport(minH) {
   const calc = () => {
-    const vw = Math.min(window.innerWidth, 520);
+    const vw = Math.min(document.documentElement.clientWidth || window.innerWidth, MAX_W);
     const vh = window.innerHeight;
-    let scale = vw / 390;
-    let h = vh / scale;
-    if (h < MIN_H) { scale = vh / MIN_H; h = MIN_H; }
-    return { scale, h: Math.min(h, MAX_H) };
+    const scale = Math.min(1, vh / minH);
+    return { scale, w: vw / scale, h: vh / scale };
   };
   const [box, setBox] = useState(calc);
   useEffect(() => {
     const on = () => setBox(calc());
+    on();
     window.addEventListener('resize', on);
     window.visualViewport?.addEventListener('resize', on);
     return () => {
       window.removeEventListener('resize', on);
       window.visualViewport?.removeEventListener('resize', on);
     };
-  }, [MIN_H]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { setBox(calc()); }, [MIN_H]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [minH]); // eslint-disable-line react-hooks/exhaustive-deps
   return box;
 }
 
@@ -46,7 +43,7 @@ export default function App() {
   const [result, setResult] = useState(null);
   const [gameId, setGameId] = useState(0);
   const minH = screen === 'game' && setup && setup.players > 2 ? 800 : 700;
-  const { scale, h } = useScale(minH);
+  const { scale, w, h } = useViewport(minH);
 
   const start = (cfg) => {
     const lv = BOT_LEVELS[cfg.level];
@@ -69,7 +66,7 @@ export default function App() {
     const opps = rows.filter((r) => r.i !== 0).map((r) => ({ elo: BOT_LEVELS[g.players[r.i].level].elo, place: r.place }));
     const p = loadProfile();
     const delta = eloDelta(p.elo, me.place, opps);
-    const next = { ...p, elo: Math.max(100, p.elo + delta), games: p.games + 1, wins: p.wins + (!quit && me.place === 0 ? 1 : 0) };
+    const next = { ...p, elo: Math.max(0, p.elo + delta), games: p.games + 1, wins: p.wins + (!quit && me.place === 0 ? 1 : 0) };
     saveProfile(next);
     setProfile(next);
     setResult({ game, delta, eloAfter: next.elo, quit });
@@ -78,7 +75,7 @@ export default function App() {
 
   return (
     <div className="viewport">
-      <main className="stage" style={{ height: h, transform: `scale(${scale})` }}>
+      <main className="stage" style={{ width: w, height: h, transform: `scale(${scale})` }}>
         {screen === 'main' && <MainScreen profile={profile} onBot={() => setScreen('setup')} onOnline={() => setScreen('online')} />}
         {screen === 'setup' && <BotSetup onBack={() => setScreen('main')} onStart={start} />}
         {screen === 'online' && <OnlineScreen onBack={() => setScreen('main')} />}

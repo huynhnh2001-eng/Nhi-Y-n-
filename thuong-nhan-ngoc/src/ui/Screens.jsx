@@ -20,7 +20,7 @@ const Chip = ({ on, children, onClick, sub }) => (
 
 export function MainScreen({ profile, onBot, onOnline }) {
   return (
-    <div className="screen" style={{ padding: '28px 20px 24px', gap: 18 }}>
+    <div className="screen" style={{ padding: '28px 16px 24px', gap: 18 }}>
       <div style={{ display: 'flex', justifyContent: 'center', gap: 6, marginTop: 24 }}>
         {['w', 'u', 'g', 'r', 'k'].map((c) => <Gem key={c} c={c} size={30} />)}
       </div>
@@ -58,7 +58,7 @@ export function BotSetup({ onBack, onStart }) {
       <section style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         <span style={{ fontSize: 13, color: 'var(--muted)' }}>Số người chơi (gồm bạn)</span>
         <div style={{ display: 'flex', gap: 8 }}>
-          {[2, 3, 4].map((n) => <Chip key={n} on={players === n} onClick={() => setPlayers(n)} sub={`${n + 1} quý tộc`}>{n} người</Chip>)}
+          {[2, 3, 4].map((n) => <Chip key={n} on={players === n} onClick={() => setPlayers(n)} >{n} người</Chip>)}
         </div>
       </section>
       <section style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -69,7 +69,6 @@ export function BotSetup({ onBack, onStart }) {
             <span style={{ width: 28, height: 28, borderRadius: '50%', background: '#8FB4F5', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><BotIcon size={16} /></span>
             <span style={{ flex: 1 }}>
               <span style={{ display: 'block', fontSize: 15, fontWeight: 700, color: level === k ? 'var(--gold)' : 'var(--text)' }}>{v.label}</span>
-              <span style={{ fontSize: 12, color: 'var(--muted)' }}>{v.note}</span>
             </span>
           </button>
         ))}
@@ -79,7 +78,6 @@ export function BotSetup({ onBack, onStart }) {
         <div style={{ display: 'flex', gap: 8 }}>
           {[30, 60, 90].map((t) => <Chip key={t} on={time === t} onClick={() => setTime(t)}>{t}s</Chip>)}
         </div>
-        <span style={{ fontSize: 12, color: 'var(--dim)' }}>Hết giờ hệ thống tự lấy ngọc thay bạn.</span>
       </section>
       <button className="btn btn-primary" style={{ marginTop: 'auto', height: 56, fontSize: 16 }} onClick={() => onStart({ players, level, time })}>Bắt đầu ván</button>
     </div>

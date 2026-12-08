@@ -125,7 +125,7 @@ export default function Game({ initial, turnTime, onExit, onFinish }) {
   const reservedReady = me.reserved.map((c) => canBuy(me, c));
 
   return (
-    <div className="screen" style={{ gap: 12 }}>
+    <div className="screen" style={{ gap: 12, padding: '12px 16px' }}>
       {/* Thanh trên */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <button className="icon-btn" aria-label="Thoát ván" onClick={() => setSheet('exit')}>
