@@ -1,11 +1,11 @@
-const KEY = 'tnn-profile-v1';
+const KEY = 'tnn-profile-v2';
 
 export function loadProfile() {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) || 'null');
     if (raw && typeof raw.elo === 'number') return raw;
   } catch {}
-  return { elo: 1000, games: 0, wins: 0, name: 'Bạn' };
+  return { elo: 0, games: 0, wins: 0, name: 'Bạn' };
 }
 
 export function saveProfile(p) {
