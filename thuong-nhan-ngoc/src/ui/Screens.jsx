@@ -26,7 +26,7 @@ export function MainScreen({ profile, onBot, onOnline }) {
       </div>
       <div style={{ textAlign: 'center' }}>
         <h1 className="serif" style={{ margin: 0, fontSize: 40, fontWeight: 800, color: 'var(--gold)', lineHeight: 1.1 }}>Thương Nhân<br />Ngọc</h1>
-        <p style={{ margin: '10px 0 0', fontSize: 14, color: 'var(--muted)' }}>Gom ngọc, mua mỏ, mời quý tộc. Ai đạt 15 điểm uy tín trước sẽ thắng.</p>
+        <p style={{ margin: '10px 0 0', fontSize: 14, color: 'var(--muted)' }}>Gom ngọc quý, dựng mỏ, mời quý tộc về phe. Ai chạm 15 điểm uy tín trước là thắng.</p>
       </div>
       <div style={{ borderRadius: 16, background: 'var(--panel)', border: '0.5px solid var(--line)', padding: 16, display: 'flex', alignItems: 'center', gap: 14 }}>
         <div style={{ width: 48, height: 48, borderRadius: '50%', overflow: 'hidden', flex: 'none' }}><NobleFace look={3} size={48} /></div>

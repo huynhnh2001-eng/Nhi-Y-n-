@@ -6,9 +6,9 @@ import Game from './ui/Game.jsx';
 import { MainScreen, BotSetup, OnlineScreen, ResultScreen } from './ui/Screens.jsx';
 
 const BOTS = [
-  { name: 'Máy Lam', color: '#8FB4F5' },
-  { name: 'Máy Lục', color: '#6FD6A3' },
-  { name: 'Máy Tím', color: '#B48CF0' },
+  { name: 'Bé Na', color: '#8FB4F5' },
+  { name: 'Bé Hí', color: '#6FD6A3' },
+  { name: 'Bé Khế', color: '#B48CF0' },
 ];
 
 // Giao diện chạy theo bề ngang thật của màn hình (tối đa 480px), lề hai bên 16px.
